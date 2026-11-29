@@ -33,6 +33,8 @@
 
 #ifdef HAS_ESP_IDF_5
 
+#include "esp32-hal-periman.h"
+
 static SemaphoreHandle_t show_mutex = NULL;
 
 void espShow(uint16_t pin, uint8_t *pixels, uint32_t numBytes, boolean is800KHz) {
@@ -50,6 +52,11 @@ void espShow(uint16_t pin, uint8_t *pixels, uint32_t numBytes, boolean is800KHz)
   static int rmtPin = -1;
 
   if (show_mutex && xSemaphoreTake(show_mutex, SEMAPHORE_TIMEOUT_MS / portTICK_PERIOD_MS) == pdTRUE) {
+    // pinMode() (called by begin() and setPin()) takes the pin away from RMT
+    //  and releases its channel, so set it up again on the next show().
+    if (rmtPin >= 0 && perimanGetPinBusType(rmtPin) != ESP32_BUS_TYPE_RMT_TX) {
+      rmtPin = -1;
+    }
     uint32_t requiredSize = numBytes * 8;
     if (requiredSize > led_data_size) {
       free(led_data);
