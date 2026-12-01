@@ -551,6 +551,14 @@ void Adafruit_NeoPixel::show(void) {
   // Keep in mind only one CPU speed case actually gets compiled; the
   // resulting program isn't as massive as it might look from source here.
 
+// The 8 and 12 MHz code writes PORTF with `out`, which can't reach it on
+// ATmega64/128 (PORTF is outside the I/O space there), so skip it on those.
+#if defined(PORTF) && !defined(__AVR_ATmega64__) && \
+    !defined(__AVR_ATmega64A__) && !defined(__AVR_ATmega128__) && \
+    !defined(__AVR_ATmega128A__)
+#define NEO_PORTF_OUT
+#endif
+
 // 8 MHz(ish) AVR ---------------------------------------------------------
 #if (F_CPU >= 7400000UL) && (F_CPU <= 9500000UL)
 
@@ -569,7 +577,7 @@ void Adafruit_NeoPixel::show(void) {
     // PORTD OUTPUT ----------------------------------------------------
 
 #if defined(PORTD)
-#if defined(PORTB) || defined(PORTC) || defined(PORTF)
+#if defined(PORTB) || defined(PORTC) || defined(NEO_PORTF_OUT)
     if (port == &PORTD) {
 #endif // defined(PORTB/C/F)
 
@@ -728,7 +736,7 @@ void Adafruit_NeoPixel::show(void) {
           : [port] "I"(_SFR_IO_ADDR(PORTD)), [ptr] "e"(ptr), [hi] "r"(hi),
             [lo] "r"(lo));
 
-#if defined(PORTB) || defined(PORTC) || defined(PORTF)
+#if defined(PORTB) || defined(PORTC) || defined(NEO_PORTF_OUT)
     } else // other PORT(s)
 #endif // defined(PORTB/C/F)
 #endif // defined(PORTD)
@@ -736,7 +744,7 @@ void Adafruit_NeoPixel::show(void) {
     // PORTB OUTPUT ----------------------------------------------------
 
 #if defined(PORTB)
-#if defined(PORTD) || defined(PORTC) || defined(PORTF)
+#if defined(PORTD) || defined(PORTC) || defined(NEO_PORTF_OUT)
         if (port == &PORTB) {
 #endif // defined(PORTD/C/F)
 
@@ -882,10 +890,10 @@ void Adafruit_NeoPixel::show(void) {
           : [port] "I"(_SFR_IO_ADDR(PORTB)), [ptr] "e"(ptr), [hi] "r"(hi),
             [lo] "r"(lo));
 
-#if defined(PORTD) || defined(PORTC) || defined(PORTF)
+#if defined(PORTD) || defined(PORTC) || defined(NEO_PORTF_OUT)
     }
 #endif
-#if defined(PORTC) || defined(PORTF)
+#if defined(PORTC) || defined(NEO_PORTF_OUT)
     else
 #endif // defined(PORTC/F)
 #endif // defined(PORTB)
@@ -893,7 +901,7 @@ void Adafruit_NeoPixel::show(void) {
     // PORTC OUTPUT ----------------------------------------------------
 
 #if defined(PORTC)
-#if defined(PORTD) || defined(PORTB) || defined(PORTF)
+#if defined(PORTD) || defined(PORTB) || defined(NEO_PORTF_OUT)
         if (port == &PORTC) {
 #endif // defined(PORTD/B/F)
 
@@ -1039,17 +1047,17 @@ void Adafruit_NeoPixel::show(void) {
           : [port] "I"(_SFR_IO_ADDR(PORTC)), [ptr] "e"(ptr), [hi] "r"(hi),
             [lo] "r"(lo));
 
-#if defined(PORTD) || defined(PORTB) || defined(PORTF)
+#if defined(PORTD) || defined(PORTB) || defined(NEO_PORTF_OUT)
     }
 #endif // defined(PORTD/B/F)
-#if defined(PORTF)
+#if defined(NEO_PORTF_OUT)
     else
 #endif
 #endif // defined(PORTC)
 
     // PORTF OUTPUT ----------------------------------------------------
 
-#if defined(PORTF)
+#if defined(NEO_PORTF_OUT)
 #if defined(PORTD) || defined(PORTB) || defined(PORTC)
         if (port == &PORTF) {
 #endif // defined(PORTD/B/C)
@@ -1198,7 +1206,7 @@ void Adafruit_NeoPixel::show(void) {
 #if defined(PORTD) || defined(PORTB) || defined(PORTC)
     }
 #endif // defined(PORTD/B/C)
-#endif // defined(PORTF)
+#endif // defined(NEO_PORTF_OUT)
 
 #if defined(NEO_KHZ400)
   } else { // end 800 KHz, do 400 KHz
@@ -1287,7 +1295,7 @@ void Adafruit_NeoPixel::show(void) {
     // PORTD OUTPUT ----------------------------------------------------
 
 #if defined(PORTD)
-#if defined(PORTB) || defined(PORTC) || defined(PORTF)
+#if defined(PORTB) || defined(PORTC) || defined(NEO_PORTF_OUT)
     if (port == &PORTD) {
 #endif // defined(PORTB/C/F)
 
@@ -1378,7 +1386,7 @@ void Adafruit_NeoPixel::show(void) {
                    : [port] "I"(_SFR_IO_ADDR(PORTD)), [ptr] "e"(ptr),
                      [hi] "r"(hi), [lo] "r"(lo));
 
-#if defined(PORTB) || defined(PORTC) || defined(PORTF)
+#if defined(PORTB) || defined(PORTC) || defined(NEO_PORTF_OUT)
     } else // other PORT(s)
 #endif // defined(PORTB/C/F)
 #endif // defined(PORTD)
@@ -1386,7 +1394,7 @@ void Adafruit_NeoPixel::show(void) {
     // PORTB OUTPUT ----------------------------------------------------
 
 #if defined(PORTB)
-#if defined(PORTD) || defined(PORTC) || defined(PORTF)
+#if defined(PORTD) || defined(PORTC) || defined(NEO_PORTF_OUT)
         if (port == &PORTB) {
 #endif // defined(PORTD/C/F)
 
@@ -1475,10 +1483,10 @@ void Adafruit_NeoPixel::show(void) {
                    : [port] "I"(_SFR_IO_ADDR(PORTB)), [ptr] "e"(ptr),
                      [hi] "r"(hi), [lo] "r"(lo));
 
-#if defined(PORTD) || defined(PORTC) || defined(PORTF)
+#if defined(PORTD) || defined(PORTC) || defined(NEO_PORTF_OUT)
     }
 #endif
-#if defined(PORTC) || defined(PORTF)
+#if defined(PORTC) || defined(NEO_PORTF_OUT)
     else
 #endif // defined(PORTC/F)
 #endif // defined(PORTB)
@@ -1486,7 +1494,7 @@ void Adafruit_NeoPixel::show(void) {
     // PORTC OUTPUT ----------------------------------------------------
 
 #if defined(PORTC)
-#if defined(PORTD) || defined(PORTB) || defined(PORTF)
+#if defined(PORTD) || defined(PORTB) || defined(NEO_PORTF_OUT)
         if (port == &PORTC) {
 #endif // defined(PORTD/B/F)
 
@@ -1575,17 +1583,17 @@ void Adafruit_NeoPixel::show(void) {
                    : [port] "I"(_SFR_IO_ADDR(PORTC)), [ptr] "e"(ptr),
                      [hi] "r"(hi), [lo] "r"(lo));
 
-#if defined(PORTD) || defined(PORTB) || defined(PORTF)
+#if defined(PORTD) || defined(PORTB) || defined(NEO_PORTF_OUT)
     }
 #endif // defined(PORTD/B/F)
-#if defined(PORTF)
+#if defined(NEO_PORTF_OUT)
     else
 #endif
 #endif // defined(PORTC)
 
     // PORTF OUTPUT ----------------------------------------------------
 
-#if defined(PORTF)
+#if defined(NEO_PORTF_OUT)
 #if defined(PORTD) || defined(PORTB) || defined(PORTC)
         if (port == &PORTF) {
 #endif // defined(PORTD/B/C)
@@ -1678,7 +1686,7 @@ void Adafruit_NeoPixel::show(void) {
 #if defined(PORTD) || defined(PORTB) || defined(PORTC)
     }
 #endif // defined(PORTD/B/C)
-#endif // defined(PORTF)
+#endif // defined(NEO_PORTF_OUT)
 
 #if defined(NEO_KHZ400)
   } else { // 400 KHz
