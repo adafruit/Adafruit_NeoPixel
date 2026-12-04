@@ -3,6 +3,7 @@
 //
 // Wiring:
 //   Potentiometer outer legs -> 5V and GND, wiper (middle leg) -> A0
+//   (on 3.3 V boards use 3.3V instead of 5V, to protect the analog pin)
 //   Ring DIN -> Arduino digital pin 4, through a 330 ohm resistor
 //   Ring GND -> Arduino GND (common ground required)
 

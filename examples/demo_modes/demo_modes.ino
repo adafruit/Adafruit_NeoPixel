@@ -36,6 +36,7 @@ void loop() {
     activeMode = (activeMode + 1) % NUM_MODES;
     modeStartTime = millis();
     ring.clear();
+    ring.setBrightness(60);  // Sleep mode leaves brightness low
   }
 
   switch (activeMode) {
