@@ -520,7 +520,7 @@ void Adafruit_NeoPixel::show(void) {
                  : "r"(irqEnableMask)
                  : "memory");
   __asm volatile("fence.i" ::: "memory");
-#elif !(defined(NRF52) || defined(NRF52_SERIES) || defined(ESP32))
+#elif !(defined(NRF52) || defined(NRF52_SERIES) || defined(ESP32) || defined(ARDUINO_ARCH_RP2040)) // RP2040 uses PIO
   noInterrupts(); // Need 100% focus on instruction timing
 #endif
 
@@ -3408,7 +3408,7 @@ if(is800KHz) {
 
 #if defined(ARDUINO_ARCH_CH32) && defined(CH32V4x7)
   __asm volatile("csrw 0x800, %0" : : "r"(irqState) : "memory");
-#elif !(defined(NRF52) || defined(NRF52_SERIES) || defined(ESP32))
+#elif !(defined(NRF52) || defined(NRF52_SERIES) || defined(ESP32) || defined(ARDUINO_ARCH_RP2040))
   interrupts();
 #endif
 
