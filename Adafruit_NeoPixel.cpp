@@ -3428,6 +3428,12 @@ void Adafruit_NeoPixel::setPin(int16_t p) {
     pinMode(p, OUTPUT);
     digitalWrite(p, LOW);
   }
+#if defined(ARDUINO_ARCH_RP2040)
+  if (begun && (p >= 0)) { // Move the PIO state machine to the new pin
+    rp2040releasePIO();
+    begun = rp2040claimPIO();
+  }
+#endif
 #if defined(__AVR__)
   port = portOutputRegister(digitalPinToPort(p));
   pinMask = digitalPinToBitMask(p);
