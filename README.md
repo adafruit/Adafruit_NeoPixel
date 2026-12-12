@@ -133,6 +133,21 @@ void loop() {
 }
 ```
 
+### Ring and sensor examples
+
+The following examples drive an 8-LED NeoPixel ring and each document their own
+wiring in a header comment at the top of the sketch. All of them use data pin 4
+and require a 330 ohm resistor in series between the pin and the ring's `DIN`,
+plus a common ground between the ring and the board.
+
+| Example | What it does | Extra hardware |
+| --- | --- | --- |
+| [`demo_modes`](examples/demo_modes) | Cycles six effects every 6 seconds: loading spinner, analog gauge, fireplace flicker, rainbow wheel, emergency strobe, sleep | none |
+| [`potentiometer_power_dial`](examples/potentiometer_power_dial) | Turns a dial into a green-to-pink power ramp, one LED per threshold | potentiometer on A0 |
+
+`demo_modes` runs on a bare ring. Its gauge mode simulates its own sensor input
+over time, so no external hardware is needed for any of the six modes.
+
 ## Contributing
 
 If you want to contribute to this project:
