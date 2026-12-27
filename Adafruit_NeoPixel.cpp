@@ -3829,11 +3829,24 @@ uint32_t Adafruit_NeoPixel::gamma32(uint32_t x) {
 */
 void Adafruit_NeoPixel::rainbow(uint16_t first_hue, int8_t reps,
   uint8_t saturation, uint8_t brightness, bool gammify) {
+  if (!numLEDs) return;
+  // Divide before the loop to avoid overflowing i * reps * 65536.
+  // Carry the remainder to keep the same rounding at every pixel.
+  uint32_t span = (uint32_t)(reps < 0 ? -reps : reps) << 16;
+  uint16_t step = span / numLEDs, remainder = span % numLEDs;
+  uint16_t offset = 0;
+  uint32_t error = 0;
   for (uint16_t i=0; i<numLEDs; i++) {
-    uint16_t hue = first_hue + (i * reps * 65536) / numLEDs;
+    uint16_t hue = reps < 0 ? first_hue - offset : first_hue + offset;
     uint32_t color = ColorHSV(hue, saturation, brightness);
     if (gammify) color = gamma32(color);
     setPixelColor(i, color);
+    offset += step;
+    error += remainder;
+    if (error >= numLEDs) {
+      error -= numLEDs;
+      ++offset;
+    }
   }
 }
 
